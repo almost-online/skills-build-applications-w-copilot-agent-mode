@@ -7,9 +7,23 @@ export default function Teams() {
       apiPath="/api/teams"
       dataKey="teams"
       emptyText="No teams found."
-      renderItem={(team) => (
-        <><strong>{String(team.name)}</strong>{team.mascot ? ` - ${String(team.mascot)}` : ''}</>
-      )}
+      renderItem={(team) => {
+        const members = Array.isArray(team.members)
+          ? team.members.map((member) => {
+              if (typeof member === 'string') return member;
+              if (member && typeof member === 'object' && 'name' in member) return String(member.name);
+              return '';
+            }).filter(Boolean)
+          : [];
+
+        return (
+          <>
+            <strong>{String(team.name)}</strong>
+            {team.mascot ? ` - ${String(team.mascot)}` : ''}
+            {members.length > 0 ? ` - Members: ${members.join(', ')}` : ''}
+          </>
+        );
+      }}
     />
   );
 }
